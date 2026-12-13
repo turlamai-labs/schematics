@@ -243,4 +243,6 @@ ${body}
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(join(OUT_DIR, "index.html"), html);
+// Keep the GitHub Pages custom domain across rebuilds
+writeFileSync(join(OUT_DIR, "CNAME"), "schematics.jrtx.site\n");
 console.log(`Built ${chapters.length} chapters into ${OUT_DIR}/index.html`);
