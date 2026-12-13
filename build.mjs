@@ -1,9 +1,10 @@
 // Build a single-file static book site from chapters/*.md into docs/index.html.
 // No runtime JS; dark mode via CSS media query; print styles included.
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, cpSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL(".", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const SRC = join(ROOT, "chapters");
 const OUT_DIR = join(ROOT, "docs");
 
@@ -11,7 +12,7 @@ const PARTS = [
   { title: "序章", match: /^00-/ },
   { title: "第一部 电的直觉", match: /^0[123]-/ },
   { title: "第二部 元件:六种零件,一种语法", match: /^0[45678]-/ },
-  { title: "第三部 功能电路积木", match: /^09-|^1[013]-/ },
+  { title: "第三部 功能电路积木", match: /^09-|^1[0123]-/ },
   { title: "第四部 与外界说话", match: /^1[456]-/ },
   { title: "第五部 原理图的语言", match: /^1[789]-/ },
   { title: "第六部 动手画", match: /^2[0123]-/ },
@@ -31,6 +32,12 @@ const inline = (s) =>
 const isPlaceholder = (line) => /^\[(架构图|流程图|时序图|状态图|类图|ER图|截图)：.+\]\s*$/.test(line);
 
 function renderBlock(tokens, line) {
+  const image = line.match(/^!\[([^\]]+)\]\(\.\.\/assets\/([\w.-]+\.svg)\)$/);
+  if (image) {
+    readFileSync(join(ROOT, "assets", image[2]));
+    tokens.push(`<figure><img src="assets/${image[2]}" alt="${esc(image[1]).replace(/"/g, "&quot;")}"><figcaption>${esc(image[1])}</figcaption></figure>`);
+    return;
+  }
   const heading = line.match(/^(#{1,4})\s+(.*)$/);
   if (heading) {
     const level = heading[1].length + 1; // shift # (chapter) to h2
@@ -157,9 +164,12 @@ const chapters = files.map((file) => {
     title,
     summary,
     slug: file.replace(/\.md$/, ""),
-    html: renderChapter(md),
+    html: renderChapter(lines.slice(1).filter((l, i, rest) => i !== rest.findIndex(x => x.startsWith("> "))).join("\n")),
   };
 });
+
+const assigned = chapters.filter(c => PARTS.filter(p => p.match.test(c.file)).length !== 1);
+if (assigned.length) throw new Error(`Unassigned or duplicated chapters: ${assigned.map(c => c.file).join(", ")}`);
 
 const toc = PARTS.map((part) => {
   const items = chapters.filter((c) => part.match.test(c.file));
@@ -199,6 +209,9 @@ nav.toc ol { list-style: none; padding-left: 0; margin: 0; }
 nav.toc li { margin: .45rem 0; }
 nav.toc li a { text-decoration: none; font-weight: 600; }
 nav.toc li span { display: block; color: #7a736a; font-size: .88rem; }
+figure { margin: 1.4rem 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 6px; }
+figcaption { font-size: .87rem; margin-top: .4rem; text-align: center; }
 article h1 { font-size: 1.45rem; margin: 2.5rem 0 .8rem; }
 article h2 { font-size: 1.2rem; margin: 2.2rem 0 .8rem; }
 article h3 { font-size: 1.05rem; margin: 1.6rem 0 .6rem; }
@@ -242,6 +255,7 @@ ${body}
 `;
 
 mkdirSync(OUT_DIR, { recursive: true });
+cpSync(join(ROOT, "assets"), join(OUT_DIR, "assets"), { recursive: true });
 writeFileSync(join(OUT_DIR, "index.html"), html);
 // Keep the GitHub Pages custom domain across rebuilds
 writeFileSync(join(OUT_DIR, "CNAME"), "schematics.jrtx.site\n");

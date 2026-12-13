@@ -1,0 +1,34 @@
+name: Book validation
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build.mjs
+      - name: Verify chapter navigation and figures
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from xml.etree import ElementTree
+          files = sorted(Path('chapters').glob('*.md'))
+          html = Path('docs/index.html').read_text()
+          assert len(files) == 28, len(files)
+          for f in files:
+              assert html.count('id="' + f.stem + '"') == 1, f
+              assert html.count('href="#' + f.stem + '"') == 1, f
+              for name in re.findall(r'\]\(\.\./assets/([^)]*\.svg)\)', f.read_text()):
+                  ElementTree.parse(Path('assets') / name)
+                  assert (Path('docs/assets') / name).is_file(), name
+          print('Verified chapter anchors, table of contents and referenced SVG files.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-preview
+          path: docs/
