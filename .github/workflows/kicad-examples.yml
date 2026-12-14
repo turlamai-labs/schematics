@@ -1,0 +1,30 @@
+name: KiCad examples
+on:
+  push:
+  pull_request:
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check design contract
+        run: python3 examples/check_examples.py
+      - name: Install KiCad and standard libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kicad kicad-symbols kicad-footprints
+          kicad-cli version
+      - name: Export and check real LED netlist
+        run: |
+          mkdir -p example-reports
+          kicad-cli sch export netlist --format kicadxml -o example-reports/led.xml examples/led-practice/led-practice.kicad_sch
+          python3 examples/check_examples.py --led-netlist example-reports/led.xml
+      - name: Check electrical rules
+        run: |
+          kicad-cli sch erc --severity-all -o example-reports/led-erc.rpt examples/led-practice/led-practice.kicad_sch
+          kicad-cli sch erc --severity-error --exit-code-violations -o example-reports/led-errors.rpt examples/led-practice/led-practice.kicad_sch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kicad-example-reports
+          path: example-reports/
