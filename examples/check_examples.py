@@ -34,20 +34,23 @@ def check_contract():
     assert contract["status"] == "design-contract-only"
     print(f"CAN contract: {len(contract['networks'])} nets, {len(endpoints)} endpoints; not an exported CAD netlist.")
 
-def check_led(path):
-    expected = json.loads((ROOT / "led-practice" / "expected-nets.json").read_text())
+def check_netlist(path, example):
+    expected = json.loads((ROOT / example / "expected-nets.json").read_text())
     actual = {}
     for net in ET.parse(path).findall("./nets/net"):
         name = net.attrib["name"].lstrip("/")
         nodes = {(n.attrib["ref"], n.attrib["pin"]) for n in net.findall("node")}
         actual[name] = nodes
     assert actual == {name: {tuple(p) for p in nodes} for name, nodes in expected.items()}, (actual, expected)
-    print("LED: all exported net names and endpoints match the design.")
+    print(f"{example}: all exported net names and endpoints match the design.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--led-netlist", type=Path)
+    parser.add_argument("--can-interface-netlist", type=Path)
     args = parser.parse_args()
     check_contract()
     if args.led_netlist:
-        check_led(args.led_netlist)
+        check_netlist(args.led_netlist, "led-practice")
+    if args.can_interface_netlist:
+        check_netlist(args.can_interface_netlist, "can-interface")

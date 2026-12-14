@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "CANPractice")(type "KiCad")(uri "${KIPRJMOD}/CANPractice.kicad_sym")(options "")(descr "CAN interface teaching symbols")))
