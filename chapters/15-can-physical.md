@@ -16,9 +16,9 @@ CAN 总线（Controller Area Network）的物理层是 **差分传输**（Differ
 
 MCU 里的 CAN 控制器说的是 0 和 1，总线上跑的是差分电压，中间的翻译官是 **收发器**（Transceiver），典型如 TJA1051：一边 TXD、RXD 接 MCU，一边 CANH、CANL 接总线。TXD 为低，收发器把总线打成显性；总线显性，RXD 报低。以 TJA1051T/3 为例，S 是静默模式选择脚：拉低进入正常模式，拉高禁止发送但仍可接收。它不是带总线唤醒的待机脚。其他型号的 STB、EN 功能须分别核对。
 
-画收发器外围，五件套配齐：5V 供电加 100nF 去耦（多数收发器要 5V，注意它和 MCU 之间 TXD/RXD 电平兼容，选带 VIO 的 TJA1051T/3，将 VIO 接 3.3 V 并按手册去耦）；TXD/RXD 接 MCU 的 CAN 外设引脚；CANH/CANL 经防护网络（见本章末）走向连接器；S 下拉，使其默认正常工作。
+画收发器外围，五件套配齐：5V 供电加 100nF 去耦（多数收发器要 5V，注意它和 MCU 之间 TXD/RXD 电平兼容，选带 VIO 的 TJA1051T/3，将 VIO 接 3.3 V 并按手册去耦）；TXD/RXD 接 MCU 的 CAN 外设引脚；CANH/CANL 按设计需要经防护网络（见本章末）走向连接器；S 下拉，使其默认正常工作。第 22 章实验台基线直接连接 CANH/CANL，按使用环境另行评估共模扼流圈及防护。
 
-[截图：KiCad 导出的 CAN 收发器外围。TJA1051T/3：VCC 接 5 V、VIO 接 3.3 V 并去耦、TXD/RXD 接 MCU、S 下拉、CANH/CANL 经共模扼流圈和 TVS 到连接器]
+![教学基线的 CAN 收发器连接及可选终端（非 KiCad 导出）](../assets/can-interface.svg)
 
 ## 终端电阻：把第 4 章的伏笔接完
 

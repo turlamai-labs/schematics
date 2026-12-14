@@ -25,7 +25,7 @@ def check_contract():
         "U1.33": "CAN_TX", "U1.32": "CAN_RX", "U1.18": "ADC_NTC1", "U1.19": "ADC_NTC2",
         "U1.41": "LED_RUN", "U1.42": "RELAY_EN", "U1.34": "SWDIO", "U1.37": "SWCLK",
         "U2.1": "CAN_TX", "U2.2": "GND", "U2.3": "5V", "U2.4": "CAN_RX",
-        "U2.5": "3V3", "U2.6": "CANL", "U2.7": "CANH", "U2.8": "GND",
+        "U2.5": "3V3", "U2.6": "CANL", "U2.7": "CANH", "U2.8": "CAN_S", "R9.1": "CAN_S", "R9.2": "GND",
         "R6.1": "CANH", "R6.2": "CANL", "D2.K": "5V", "D2.A": "RELAY_COIL_LOW",
     }
     for endpoint, net in expected.items():
