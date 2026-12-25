@@ -185,7 +185,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从电路到原理图——嵌入式硬件设计入门</title>
+<title>硬件设计入门——从看懂原理图到画出原理图</title>
 <style>
 :root { color-scheme: light dark; }
 body { margin: 0 auto; padding: 2rem 1.25rem 4rem; max-width: 46rem;
@@ -230,8 +230,8 @@ hr { border: none; border-top: 1px solid rgba(120, 110, 90, .3); margin: 3rem 0;
 </head>
 <body>
 <nav class="toc">
-<h1>从电路到原理图</h1>
-<p class="tagline">嵌入式硬件设计入门:从基础电路到画出第一张图</p>
+<h1>硬件设计入门</h1>
+<p class="tagline">从看懂原理图到画出原理图</p>
 ${toc}
 </nav>
 <main>
